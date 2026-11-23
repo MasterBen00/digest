@@ -1,0 +1,23 @@
+X-Forwarded-To: digest@baniamin.com
+X-Forwarded-For: owner.example@gmail.com digest@baniamin.com
+Delivered-To: owner.example@gmail.com
+From: "Maya from Product Notes" <productnotes@substack.example>
+To: owner.example@gmail.com
+Subject: How small teams ship weekly
+Date: Sun, 22 Nov 2026 22:00:00 +0600
+Message-ID: <pn-88@substack.example>
+List-Id: <productnotes.substack.example>
+MIME-Version: 1.0
+Content-Type: text/html; charset=utf-8
+
+<html><body>
+<p><a href="https://productnotes.substack.example/p/ship-weekly?utm_source=substack&amp;utm_medium=email">Open in app</a></p>
+<h1>How small teams ship weekly</h1>
+<p>Teams that ship every week share three habits: they cut scope ruthlessly, they keep a single release owner, and they demo unfinished work on Fridays.</p>
+<p>I interviewed twelve product leads at companies under 50 people. The fastest ones measured cycle time, not story points, and reviewed it every Monday.</p>
+<p>A surprising finding: the teams that wrote short design docs (one page or less) shipped 30% more often than those that wrote none.</p>
+<p>Finally, every fast team protected maker time with no-meeting afternoons at least three days a week. <a href="https://productnotes.substack.example/p/ship-weekly-survey">See the survey data</a></p>
+<p>Like &middot; Comment &middot; Restack</p>
+<p>&copy; 2026 Maya Chen<br>548 Market Street PMB 72296, San Francisco, CA 94104<br><a href="https://substack.example/unsubscribe">Unsubscribe</a></p>
+<p><a href="https://substack.example/app">Get the app</a> <a href="https://substack.example/start">Start writing</a></p>
+</body></html>

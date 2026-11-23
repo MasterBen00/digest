@@ -1,0 +1,62 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "digest",
+  "main": "worker/index.ts",
+  "compatibility_date": "2026-11-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "observability": { "enabled": true },
+
+  // Lets a bare `npx wrangler deploy` (e.g. Cloudflare's Git builds) work from a clean
+  // checkout: wrangler runs this first, so the SPA in dist/client always exists.
+  "build": { "command": "npm run build:only" },
+
+  // The Vue SPA. /api/* runs the Worker; every other path is a static asset and
+  // unknown paths fall back to index.html for the router. The SPA shell holds no
+  // data: everything private comes from /api/*, which requires a session.
+  "assets": {
+    "directory": "./dist/client",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/api/*"]
+  },
+
+  // Every 15 minutes: retry pending summaries, build the daily digest once its
+  // configured time (Settings, default 07:00 Asia/Dhaka) has passed, and run
+  // retention cleanup once a day. Cheap: a few D1 reads when there's nothing to do.
+  "triggers": { "crons": ["*/15 * * * *"] },
+
+  // Run `npx wrangler d1 create digest-db` and paste the id here.
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "digest-db",
+      "database_id": "00000000-0000-0000-0000-000000000000",
+      "migrations_dir": "migrations"
+    }
+  ],
+
+  // Workers AI. Locally this calls Cloudflare's API (needs `wrangler login`),
+  // unless SUMMARISER=mock is set in .dev.vars.
+  "ai": { "binding": "AI", "remote": true },
+
+  // Brute-force protection for the login: 5 attempts / minute / IP.
+  "ratelimits": [
+    { "name": "LOGIN_LIMITER", "namespace_id": "4301", "simple": { "limit": 5, "period": 60 } }
+  ],
+
+  // Optional raw .eml archive in R2 (R2 needs a card on file even for its free tier).
+  // Uncomment after `npx wrangler r2 bucket create digest-raw` to keep the raw emails.
+  // "r2_buckets": [{ "binding": "RAW", "bucket_name": "digest-raw" }],
+
+  "vars": {
+    // Workers AI text model. See README → "Why this model".
+    "AI_MODEL": "@cf/meta/llama-4-scout-17b-16e-instruct",
+    // "ai" (Workers AI) or "mock" (deterministic, offline; for tests and local dev).
+    "SUMMARISER": "ai",
+    "PUBLIC_URL": "https://digest.baniamin.com"
+  },
+
+  // Secrets (never in this file): APP_PASSWORD, SESSION_SECRET.
+  // Locally they come from .dev.vars (see .dev.vars.example).
+
+  "routes": [{ "pattern": "digest.baniamin.com", "custom_domain": true }]
+}

@@ -1,0 +1,55 @@
+From: Dev Weekly <newsletter@devweekly.example>
+To: digest@baniamin.com
+Subject: Dev Weekly #212: Spring Boot 4.2, Vue 3.6 and Nimbus funding
+Date: Mon, 23 Nov 2026 03:30:00 +0600
+Message-ID: <dw-212@devweekly.example>
+List-Id: Dev Weekly <devweekly.list-id.devweekly.example>
+MIME-Version: 1.0
+Content-Type: multipart/alternative; boundary="b1"
+
+--b1
+Content-Type: text/plain; charset=utf-8
+
+Dev Weekly #212
+
+Spring Boot 4.2 is out with virtual threads on by default.
+
+--b1
+Content-Type: text/html; charset=utf-8
+Content-Transfer-Encoding: quoted-printable
+
+<html><body>
+<div style=3D"max-width:640px;margin:0 auto">
+<p><a href=3D"https://devweekly.example/212">Read online</a></p>
+<h1>Dev Weekly #212</h1>
+<p>This week: a big Spring release, Vue gets faster, and an AI agent startup =
+lands a huge round.</p>
+<h3>Spring Boot 4.2 ships with virtual threads by default</h3>
+<p>Spring Boot 4.2 enables virtual threads by default for web applications =
+and adds structured logging for JSON output. Upgrading from 4.1 needs no code=
+ changes for most apps. <a href=3D"https://spring.example.io/blog/boot-4-2?ut=
+m_source=3Ddevweekly">Release notes</a></p>
+<h3>Vue 3.6 lands Vapor mode</h3>
+<p>Vue 3.6 makes Vapor mode stable, compiling components without a virtual DO=
+M for smaller bundles and faster updates. <a href=3D"https://blog.vuejs.examp=
+le/3-6">Announcing Vue 3.6</a></p>
+<h3>Funding</h3>
+<p>Nimbus AI raised $400 million in a Series C led by Northstar Ventures, val=
+uing the AI agent startup at $6 billion. <a href=3D"https://news.example.com/=
+nimbus-series-c?utm_source=3Ddevweekly">Nimbus raises $400M</a></p>
+<h3>Worth reading</h3>
+<ul>
+<li><a href=3D"https://engineering.example.com/postgres-queues">Using Postgre=
+s as a job queue at scale</a> - a practical write-up with benchmarks.</li>
+<li><a href=3D"https://blog.example.dev/typescript-6">What changed in TypeScr=
+ipt 6</a> - the stricter defaults explained.</li>
+</ul>
+<hr>
+<p><a href=3D"https://devweekly.example/about">About</a> | <a href=3D"https:/=
+/devweekly.example/archive">Archive</a> | <a href=3D"https://devweekly.exampl=
+e/sponsor">Sponsor</a> | <a href=3D"https://devweekly.example/rss">RSS</a></p>
+<p>You're getting this because you subscribed to Dev Weekly. <a href=3D"https=
+://devweekly.example/unsubscribe">Unsubscribe</a></p>
+</div>
+</body></html>
+--b1--

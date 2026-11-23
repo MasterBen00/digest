@@ -1,0 +1,31 @@
+From: Gmail Team <forwarding-noreply@google.com>
+To: digest@baniamin.com
+Subject: (#482915736) Gmail Forwarding Confirmation - Receive Mail from owner.example@gmail.com
+Date: Mon, 23 Nov 2026 06:30:00 +0600
+Message-ID: <fwdconf-482915736@google.com>
+Authentication-Results: mx.cloudflare.net; dkim=pass header.d=google.com header.s=20230601 header.b=abc; spf=pass smtp.mailfrom=forwarding-noreply@google.com
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+
+owner.example@gmail.com has requested to automatically forward mail to your email
+address digest@baniamin.com.
+Confirmation code: 482915736
+
+To allow owner.example@gmail.com to automatically forward mail to your address,
+please click the link below to confirm the request:
+
+https://mail-settings.google.com/mail/vf-%5BANGjdJ8example%5D-abc123def456
+
+If you click the link and it appears to be broken, please copy and paste it
+into a new browser window. If you aren't able to access the link, you can send
+the confirmation code 482915736 to owner.example@gmail.com.
+
+Thanks for using Gmail!
+
+Sincerely,
+
+The Gmail Team
+
+If you do not approve of this request, no further action is required.
+owner.example@gmail.com cannot automatically forward messages to your email
+address unless you confirm the request by clicking the link above.

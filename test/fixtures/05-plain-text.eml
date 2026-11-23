@@ -1,0 +1,23 @@
+From: Java Bytes <bytes@javabytes.example>
+To: digest@baniamin.com
+Subject: Java Bytes: JDK 27 early access, Hibernate 8
+Date: Mon, 23 Nov 2026 01:15:00 +0600
+Message-ID: <jb-301@javabytes.example>
+MIME-Version: 1.0
+Content-Type: text/plain; charset=utf-8
+
+JAVA BYTES - issue 301
+
+JDK 27 early-access builds are available with the first preview of value
+classes, which flatten objects in memory and can cut heap use for
+data-heavy apps. Download: <https://jdk.example.net/27/>
+
+Hibernate 8 drops the legacy Criteria API and requires Jakarta Persistence
+3.2. The migration guide lists the breaking changes:
+https://hibernate.example.org/migration/8
+
+Spring Boot 4.2 enables virtual threads by default for web applications, and
+most apps can upgrade from 4.1 without code changes.
+
+--
+To unsubscribe, reply STOP or visit https://javabytes.example/unsub
