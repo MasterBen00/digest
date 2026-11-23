@@ -29,7 +29,7 @@
     {
       "binding": "DB",
       "database_name": "digest-db",
-      "database_id": "00000000-0000-0000-0000-000000000000",
+      "database_id": "849afdf2-6db7-4c0d-8ae5-1a2580ffcf89",
       "migrations_dir": "migrations"
     }
   ],
