@@ -1,4 +1,6 @@
-// Stateless single-user sessions: cookie value = "<expiresAtMs>.<base64url HMAC-SHA256(expiresAtMs)>".
+// Single-user sessions: cookie value = "<sessionId>.<base64url HMAC-SHA256(sessionId)>". The id names a row
+// in the `sessions` table (worker/db.ts), so logout can revoke it, and the row records a fingerprint of
+// APP_PASSWORD, so changing the password signs every session out.
 
 const enc = new TextEncoder()
 
@@ -28,14 +30,25 @@ export async function checkPassword(given: string, expected: string, secret: str
   return safeEqual(b64url(a), b64url(b))
 }
 
-export async function createSession(secret: string, now: number, ttlMs: number): Promise<string> {
-  const exp = String(now + ttlMs)
-  return `${exp}.${b64url(await hmac(secret, exp))}`
+/** Cookie value for a session id. */
+export async function signSessionId(secret: string, id: string): Promise<string> {
+  return `${id}.${b64url(await hmac(secret, `session:${id}`))}`
 }
 
-export async function verifySession(token: string | undefined, secret: string, now: number): Promise<boolean> {
-  if (!token) return false
-  const [exp, sig] = token.split('.')
-  if (!exp || !sig || !/^\d+$/.test(exp) || Number(exp) < now) return false
-  return safeEqual(sig, b64url(await hmac(secret, exp)))
+/** The session id from a cookie value if its signature is valid, else null. The DB row still decides. */
+export async function readSessionId(cookie: string | undefined, secret: string): Promise<string | null> {
+  if (!cookie) return null
+  const [id, sig, extra] = cookie.split('.')
+  if (!id || !sig || extra !== undefined || !/^[A-Za-z0-9_-]{16,64}$/.test(id)) return null
+  return safeEqual(sig, b64url(await hmac(secret, `session:${id}`))) ? id : null
+}
+
+/** Short fingerprint of the password (HMAC under the session secret; the password itself is never stored). */
+export async function passwordFingerprint(password: string, secret: string): Promise<string> {
+  return b64url(await hmac(secret, `password-fingerprint:${password}`)).slice(0, 22)
+}
+
+/** Random URL-safe session id, 144 bits. */
+export function newSessionId(): string {
+  return b64url(crypto.getRandomValues(new Uint8Array(18)).buffer)
 }

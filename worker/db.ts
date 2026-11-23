@@ -245,3 +245,18 @@ export async function listNotices(db: D1Database, includeDismissed = false): Pro
     dismissed: !!r.dismissed,
   }))
 }
+
+// ---- Login sessions (revocable; the cookie holds a signed session id) ----------
+
+export async function createSessionRow(db: D1Database, id: string, passwordFp: string, now: number, ttlMs: number): Promise<void> {
+  await db.prepare('INSERT INTO sessions (id, created_at, expires_at, password_fp) VALUES (?, ?, ?, ?)').bind(id, now, now + ttlMs, passwordFp).run()
+}
+
+/** Live = exists, not expired, and created under the current password. */
+export async function sessionActive(db: D1Database, id: string, passwordFp: string, now: number): Promise<boolean> {
+  return !!(await db.prepare('SELECT 1 AS ok FROM sessions WHERE id = ? AND expires_at > ? AND password_fp = ?').bind(id, now, passwordFp).first())
+}
+
+export async function deleteSession(db: D1Database, id: string): Promise<void> {
+  await db.prepare('DELETE FROM sessions WHERE id = ?').bind(id).run()
+}

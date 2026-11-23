@@ -128,7 +128,7 @@ Allowed or muted senders are managed under **Sources**. Turn on **Settings → O
 
 | Secret | What |
 |---|---|
-| `APP_PASSWORD` | The single-user login password |
+| `APP_PASSWORD` | The single-user login password. Changing it signs every session out |
 | `SESSION_SECRET` | Random string used to sign the session cookie (HMAC-SHA256, 30-day, `HttpOnly; Secure; SameSite=Strict`). Changing it signs everyone out |
 
 ```powershell
@@ -137,6 +137,8 @@ npx wrangler secret put SESSION_SECRET
 ```
 
 Generate a secret with e.g. `node -e "console.log(crypto.randomBytes(32).toString('base64url'))"`.
+
+Sessions are revocable: the cookie holds a signed id of a row in the `sessions` table, so **Sign out** deletes that row and a copied cookie stops working too. Each row also stores a fingerprint of `APP_PASSWORD` (an HMAC under `SESSION_SECRET`, never the password), so after `wrangler secret put APP_PASSWORD` every existing session is rejected. Expired rows are pruned by the daily cleanup in the cron.
 
 Login attempts are limited to 5 per minute per IP (Workers rate-limiting binding). Passwords are compared via HMAC (constant time). Writes require `application/json`, which together with `SameSite=Strict` blocks cross-site form posts.
 

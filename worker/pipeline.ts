@@ -276,6 +276,7 @@ export async function cleanup(env: Env, s: Settings, now = Date.now()): Promise<
     db.prepare("DELETE FROM search_fts WHERE kind = 'digest' AND ref_id IN (SELECT id FROM digests WHERE day < ?)").bind(dgCutoffDay),
     db.prepare('DELETE FROM digests WHERE day < ?').bind(dgCutoffDay),
     db.prepare('DELETE FROM notices WHERE received_at < ?').bind(now - 30 * 86_400_000),
+    db.prepare('DELETE FROM sessions WHERE expires_at <= ?').bind(now),
   ])
   if (env.RAW) {
     // R2 raw emails follow the newsletter retention (one prefix per local day).

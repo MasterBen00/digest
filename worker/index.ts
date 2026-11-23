@@ -4,16 +4,19 @@ import type { DigestListEntry, SearchHit, SourceStatus, TodayPayload } from '../
 import { currentEdition, isDay, localDay, nextDigestAt } from '../shared/time'
 import {
   CARD_COLS,
+  createSessionRow,
+  deleteSession,
   getDigest,
   getSettings,
   listNotices,
   listSources,
   saveSettings,
+  sessionActive,
   toCard,
   toDetail,
   type NewsletterRow,
 } from './db'
-import { checkPassword, createSession, verifySession } from './lib/session'
+import { checkPassword, newSessionId, passwordFingerprint, readSessionId, signSessionId } from './lib/session'
 import { toFtsQuery, validateSettings } from './lib/settings'
 import { ingestEmail, regenerateDigest, runCron, summariseNewsletter } from './pipeline'
 
@@ -24,8 +27,14 @@ const SESSION_COOKIE = 'digest_session'
 const SESSION_TTL_MS = 30 * 86_400_000
 
 const authConfigured = (env: Env) => !!(env.APP_PASSWORD && env.SESSION_SECRET)
-const isAuthed = async (c: Context<AppEnv>) =>
-  authConfigured(c.env) && verifySession(getCookie(c, SESSION_COOKIE), c.env.SESSION_SECRET, Date.now())
+/** Session id from a validly signed cookie (the DB row still decides whether it's live). */
+const cookieSessionId = (c: Context<AppEnv>) => readSessionId(getCookie(c, SESSION_COOKIE), c.env.SESSION_SECRET)
+const currentPasswordFp = (env: Env) => passwordFingerprint(env.APP_PASSWORD, env.SESSION_SECRET)
+const isAuthed = async (c: Context<AppEnv>) => {
+  if (!authConfigured(c.env)) return false
+  const id = await cookieSessionId(c)
+  return !!id && (await sessionActive(c.env.DB, id, await currentPasswordFp(c.env), Date.now()))
+}
 
 app.onError((err, c) => {
   console.error(err)
@@ -53,7 +62,9 @@ app.post('/api/auth/login', async (c) => {
   const body = await c.req.json<{ password?: unknown }>().catch(() => ({}) as { password?: unknown })
   const password = typeof body.password === 'string' ? body.password : ''
   if (!(await checkPassword(password, c.env.APP_PASSWORD, c.env.SESSION_SECRET))) return c.json({ error: 'Wrong password' }, 401)
-  setCookie(c, SESSION_COOKIE, await createSession(c.env.SESSION_SECRET, Date.now(), SESSION_TTL_MS), {
+  const sessionId = newSessionId()
+  await createSessionRow(c.env.DB, sessionId, await currentPasswordFp(c.env), Date.now(), SESSION_TTL_MS)
+  setCookie(c, SESSION_COOKIE, await signSessionId(c.env.SESSION_SECRET, sessionId), {
     httpOnly: true,
     secure: new URL(c.req.url).protocol === 'https:',
     sameSite: 'Strict',
@@ -63,7 +74,10 @@ app.post('/api/auth/login', async (c) => {
   return c.json({ ok: true })
 })
 
-app.post('/api/auth/logout', (c) => {
+// Revokes the session server-side, so a copied cookie stops working too.
+app.post('/api/auth/logout', async (c) => {
+  const id = authConfigured(c.env) ? await cookieSessionId(c) : null
+  if (id) await deleteSession(c.env.DB, id)
   deleteCookie(c, SESSION_COOKIE, { path: '/' })
   return c.json({ ok: true })
 })
