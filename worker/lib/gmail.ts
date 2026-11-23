@@ -37,9 +37,15 @@ export function parseForwardingConfirmation(subject: string, body: string): Forw
   return { code, link: googleLink(body), requester: requester?.toLowerCase() ?? null }
 }
 
-/** True when an Authentication-Results header reports a DKIM pass for `domain`. */
+/**
+ * True when the receiving server's Authentication-Results reports a DKIM pass for `domain`.
+ * Only the topmost such header counts: our MX (Cloudflare) prepends its own, and anything
+ * below it arrived with the message, so a sender could simply write "dkim=pass" there.
+ */
 export function dkimPassFor(headers: { key: string; value: string }[], domain: string): boolean {
   const d = domain.replace(/\./g, '\\.')
-  const re = new RegExp(`dkim=pass[^;]*header\\.(d=|i=@)([\\w-]+\\.)*${d}\\b`, 'i')
-  return headers.some((h) => (h.key === 'authentication-results' || h.key === 'arc-authentication-results') && re.test(h.value))
+  // The domain must end there: google.com or mail.google.com, not google.com.evil.example.
+  const re = new RegExp(`dkim=pass[^;]*header\\.(d=|i=@)([\\w-]+\\.)*${d}(?=[\\s;)]|$)`, 'i')
+  const top = headers.find((h) => h.key === 'authentication-results' || h.key === 'arc-authentication-results')
+  return !!top && re.test(top.value)
 }

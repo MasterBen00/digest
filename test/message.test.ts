@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
-import { processEmail, sanitiseHtml } from '../worker/lib/message'
+import { dkimPassFor } from '../worker/lib/gmail'
+import { keepHtml, MAX_HTML_BYTES, processEmail, sanitiseHtml } from '../worker/lib/message'
 
 const fixture = (name: string) => processEmail(readFileSync(`test/fixtures/${name}`))
 
@@ -87,5 +88,32 @@ describe('sanitiseHtml', () => {
       '<base href="https://evil/"><p onclick="x()">Hi</p><script>alert(1)</script><a href="javascript:alert(1)">x</a><iframe src="https://e"></iframe>',
     )
     expect(out).toBe('<p>Hi</p><a href="#">x</a>')
+  })
+})
+
+describe('keepHtml', () => {
+  it('keeps HTML under the byte limit, sanitised', () => {
+    expect(keepHtml('<p onclick="x()">hi</p>')).toBe('<p>hi</p>')
+    expect(keepHtml(undefined)).toBeNull()
+  })
+  it('measures UTF-8 bytes, not characters', () => {
+    const bn = `<p>${'বাংলা'.repeat(Math.ceil(MAX_HTML_BYTES / 10))}</p>` // fewer chars than the limit, ~3x the bytes
+    expect(bn.length).toBeLessThan(MAX_HTML_BYTES)
+    expect(keepHtml(bn)).toBeNull()
+  })
+})
+
+describe('dkimPassFor', () => {
+  const ar = (value: string) => ({ key: 'authentication-results', value })
+  it('trusts the topmost (receiving MX) header only', () => {
+    expect(dkimPassFor([ar('mx.cloudflare.net; dkim=pass header.d=google.com header.s=x')], 'google.com')).toBe(true)
+    // a forged "pass" below the MX's own "fail" must not count
+    expect(
+      dkimPassFor([ar('mx.cloudflare.net; dkim=fail header.d=evil.example'), ar('mx.cloudflare.net; dkim=pass header.d=google.com')], 'google.com'),
+    ).toBe(false)
+  })
+  it('requires the domain to end there', () => {
+    expect(dkimPassFor([ar('mx; dkim=pass header.d=mail.google.com; spf=pass')], 'google.com')).toBe(true)
+    expect(dkimPassFor([ar('mx; dkim=pass header.d=google.com.evil.example')], 'google.com')).toBe(false)
   })
 })

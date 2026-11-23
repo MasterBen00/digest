@@ -48,6 +48,17 @@ export function sanitiseHtml(html: string): string {
     .replace(/(href|src|action|formaction)\s*=\s*(["']?)\s*(javascript|vbscript|data):[^"'\s>]*\2/gi, '$1="#"')
 }
 
+/**
+ * Sanitised HTML if it fits, else null. Measured in UTF-8 bytes, not UTF-16 chars: a
+ * Bengali newsletter is ~3 bytes per char, and an oversized value makes the whole
+ * ingest batch (HTML + search index) fail in D1.
+ */
+export function keepHtml(raw: string | undefined | null): string | null {
+  if (!raw) return null
+  const html = sanitiseHtml(raw)
+  return new TextEncoder().encode(html).byteLength <= MAX_HTML_BYTES ? html : null
+}
+
 async function sha256Hex(data: ArrayBuffer | Uint8Array | string): Promise<string> {
   const buf = typeof data === 'string' ? new TextEncoder().encode(data) : data
   const hash = await crypto.subtle.digest('SHA-256', buf as BufferSource)
@@ -107,7 +118,7 @@ export async function processEmail(raw: ArrayBuffer | Uint8Array | string): Prom
   }
 
   const text = stripBoilerplate(body)
-  const html = email.html && email.html.length <= MAX_HTML_BYTES ? sanitiseHtml(email.html) : null
+  const html = keepHtml(email.html)
   return {
     kind: 'newsletter',
     messageId,
