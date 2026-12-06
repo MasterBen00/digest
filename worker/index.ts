@@ -19,6 +19,7 @@ import {
 import { checkPassword, newSessionId, passwordFingerprint, readSessionId, signSessionId } from './lib/session'
 import { toFtsQuery, validateSettings } from './lib/settings'
 import { ingestEmail, regenerateDigest, runCron, summariseNewsletter } from './pipeline'
+import { channelsFromEnv, latestEmailDelivery } from './delivery'
 
 type AppEnv = { Bindings: Env }
 const app = new Hono<AppEnv>()
@@ -284,7 +285,13 @@ app.put('/api/sources/:id', async (c) => {
 
 // ---- Settings & notices -------------------------------------------------------
 
-app.get('/api/settings', async (c) => c.json({ settings: await getSettings(c.env.DB), model: c.env.SUMMARISER === 'mock' ? 'mock' : c.env.AI_MODEL, raw: !!c.env.RAW }))
+app.get('/api/settings', async (c) => c.json({
+  settings: await getSettings(c.env.DB),
+  model: c.env.SUMMARISER === 'mock' ? 'mock' : c.env.AI_MODEL,
+  raw: !!c.env.RAW,
+  notificationsConfigured: channelsFromEnv(c.env).length > 0,
+  latestEmailDelivery: await latestEmailDelivery(c.env),
+}))
 
 app.put('/api/settings', async (c) => {
   const parsed = validateSettings(await c.req.json().catch(() => null))

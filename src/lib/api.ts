@@ -1,6 +1,7 @@
 import type {
   Digest,
   DigestListEntry,
+  EmailDeliveryStatus,
   ForwardingNotice,
   NewsletterCard,
   NewsletterDetail,
@@ -72,7 +73,7 @@ export const api = {
   sources: () => request<{ sources: SourceRow[] }>('/api/sources'),
   setSourceStatus: (id: number, status: SourceStatus) => send<{ ok: true }>('PUT', `/api/sources/${id}`, { status }),
 
-  settings: () => request<{ settings: Settings; model: string; raw: boolean }>('/api/settings'),
+  settings: () => request<{ settings: Settings; model: string; raw: boolean; notificationsConfigured: boolean; latestEmailDelivery: EmailDeliveryStatus | null }>('/api/settings'),
   saveSettings: (s: Settings) => send<{ settings: Settings }>('PUT', '/api/settings', s),
 
   notices: (all = false) => request<{ notices: ForwardingNotice[] }>(`/api/notices${all ? '?all=1' : ''}`),

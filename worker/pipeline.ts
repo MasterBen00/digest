@@ -14,7 +14,7 @@ import {
   touchSource,
   type NewsletterRow,
 } from './db'
-import { deliverDigest } from './delivery'
+import { deliverDigest, retryDigestNotifications } from './delivery'
 import { textForModel } from './lib/clean'
 import { fallbackTopStories, findDuplicates, groupByTopic, orderedItems, verifyStoryItems, type DigestItem } from './lib/digest'
 import { processEmail } from './lib/message'
@@ -220,7 +220,6 @@ export async function buildDigest(env: Env, edition: Edition, opts: { complete: 
     .first<{ id: number }>()
   const id = row!.id
   await db.batch(indexDigestStmt(db, { id, day: edition.day, content, items: cards }))
-  await deliverDigest(env, { id, day: edition.day, content, items: cards })
   return id
 }
 
@@ -231,6 +230,7 @@ export async function regenerateDigest(env: Env, day?: string): Promise<string> 
   const cur = currentEdition(now, s.digestTime, s.timezone)
   const edition = !day || day === cur.day ? cur : editionFor(day, s.digestTime, s.timezone)
   await buildDigest(env, edition, { complete: edition === cur ? cur.due : edition.windowEnd <= now })
+  if (edition === cur && cur.due) await deliverDigest(env, cur, s, now)
   return edition.day
 }
 
@@ -248,12 +248,14 @@ export async function runCron(env: Env, now = Date.now()): Promise<string[]> {
   if (cur.due) {
     // Build once per day; rebuild if an earlier build stopped short of the window (a manual
     // regenerate before the digest time, or the digest time was moved later).
-    const existing = await env.DB.prepare('SELECT window_end FROM digests WHERE day = ?').bind(cur.day).first<{ window_end: number }>()
-    if (!existing || existing.window_end < cur.windowEnd) {
+    const existing = await env.DB.prepare('SELECT window_end, complete FROM digests WHERE day = ?').bind(cur.day).first<{ window_end: number; complete: number }>()
+    if (!existing?.complete || existing.window_end < cur.windowEnd) {
       await buildDigest(env, cur, { complete: true })
       log.push(`built digest ${cur.day}`)
     }
+    await deliverDigest(env, cur, s, now)
   }
+  await retryDigestNotifications(env, s, now)
 
   // Retention, once per local day.
   const today = localDay(now, s.timezone)

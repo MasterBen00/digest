@@ -67,7 +67,7 @@ Newsletter ─────────────┤  Cloudflare Email Routing 
 | `worker/lib/digest.ts` | Topic grouping, cross-newsletter dedupe, citation checks |
 | `worker/ai/prompts.ts` | **Every prompt, in one file** |
 | `worker/ai/summariser.ts` | Workers AI summariser (chunking, JSON, retries) and the deterministic **mock** |
-| `worker/delivery/` | Pluggable delivery channels (web only today; add email or Telegram here) |
+| `worker/delivery/` | Daily notification delivery with per-edition and per-destination tracking |
 | `migrations/` | D1 schema |
 | `src/` | Vue 3 + Tailwind v4 SPA ("Midnight Signal" design) |
 
@@ -143,6 +143,12 @@ Sessions are revocable: the cookie holds a signed id of a row in the `sessions` 
 Login attempts are limited to 5 per minute per IP (Workers rate-limiting binding). Passwords are compared via HMAC (constant time). Writes require `application/json`, which together with `SameSite=Strict` blocks cross-site form posts.
 
 ---
+
+## Daily email notifications
+
+Configure `RESEND_API_KEY`, `DIGEST_NOTIFICATION_FROM`, `DIGEST_NOTIFICATION_TO`, and `DIGEST_PUBLIC_URL` on the Worker. Use a verified Resend sender, the opted-in reader’s address, and the app’s HTTPS origin. Enable **Email me when the daily digest is ready** in Settings. The email contains a private edition link and a settings link. Opening the edition still requires sign-in.
+
+Apply the D1 migrations before enabling notifications. The cron tracks sends by edition and destination and retries unsuccessful attempts for up to 23 hours with the same [Resend idempotency key](https://resend.com/changelog/idempotency-keys). Rebuilding an edition preserves its delivery history.
 
 ## Local development
 

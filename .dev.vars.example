@@ -4,3 +4,9 @@ SESSION_SECRET=dev-only-session-secret-change-me
 # "mock" = deterministic offline summaries (no Cloudflare account needed).
 # Remove the line (or set "ai") to call real Workers AI through the remote binding.
 SUMMARISER=mock
+
+# Optional outbound notifications. Leave unset when testing locally.
+# RESEND_API_KEY=
+# DIGEST_NOTIFICATION_FROM=Digest <digest@example.com>
+# DIGEST_NOTIFICATION_TO=reader@example.com
+# DIGEST_PUBLIC_URL=https://digest.example.com

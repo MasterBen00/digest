@@ -1,13 +1,15 @@
 <script setup lang="ts">
 import { onMounted, ref } from 'vue'
-import type { ForwardingNotice, Settings } from '../../shared/types'
+import type { EmailDeliveryStatus, ForwardingNotice, Settings } from '../../shared/types'
 import { api } from '../lib/api'
-import { formatDateTime } from '../lib/format'
+import { formatDateTime, formatDay } from '../lib/format'
 import { applySettings } from '../lib/prefs'
 
 const s = ref<Settings | null>(null)
 const model = ref('')
 const raw = ref(false)
+const notificationsConfigured = ref(false)
+const latestDelivery = ref<EmailDeliveryStatus | null>(null)
 const topics = ref('')
 const saving = ref(false)
 const message = ref<{ ok: boolean; text: string } | null>(null)
@@ -18,6 +20,8 @@ onMounted(async () => {
   s.value = r.settings
   model.value = r.model
   raw.value = r.raw
+  notificationsConfigured.value = r.notificationsConfigured
+  latestDelivery.value = r.latestEmailDelivery
   topics.value = r.settings.priorityTopics.join(', ')
   notices.value = n.notices
 })
@@ -67,6 +71,32 @@ const lengths = [
             <input v-model="s.timezone" type="text" class="field mt-2" placeholder="Asia/Dhaka" required />
             <span class="mt-1.5 block text-xs text-faint">IANA name, e.g. Asia/Dhaka.</span>
           </label>
+        </div>
+        <label class="flex items-start gap-3">
+          <input v-model="s.dailyNotification" type="checkbox" class="mt-1 size-4 accent-current" :disabled="!notificationsConfigured && !s.dailyNotification" />
+          <span>
+            <span class="block text-sm font-medium">Email me when the daily digest is ready</span>
+            <span class="mt-1 block text-xs text-faint">{{ notificationsConfigured ? 'Sends a link to the email address configured for this instance.' : 'Daily email delivery needs to be configured on this instance.' }}</span>
+          </span>
+        </label>
+        <div v-if="notificationsConfigured" class="rounded-2xl border border-line bg-surface-2 p-3 text-sm">
+          <p class="font-medium">Latest daily email</p>
+          <template v-if="latestDelivery">
+            <RouterLink :to="'/d/' + latestDelivery.day" class="link">{{ formatDay(latestDelivery.day) }}</RouterLink>
+            <p v-if="latestDelivery.state === 'accepted' && latestDelivery.acceptedAt !== null" class="text-muted">
+              Accepted by the email provider at {{ formatDateTime(latestDelivery.acceptedAt) }}.
+            </p>
+            <p v-else-if="latestDelivery.state === 'expired'" class="text-danger">
+              The email provider did not accept this edition before retries ended.
+            </p>
+            <p v-else class="text-muted">
+              {{ latestDelivery.attempts }} {{ latestDelivery.attempts === 1 ? 'attempt' : 'attempts' }} so far.
+              <template v-if="!s.dailyNotification">Daily email is turned off.</template>
+              <template v-else-if="latestDelivery.retryAt !== null">Next retry scheduled for {{ formatDateTime(latestDelivery.retryAt) }}.</template>
+              <template v-else>There are no more retries scheduled.</template>
+            </p>
+          </template>
+          <p v-else class="text-muted">No daily email has been attempted yet.</p>
         </div>
         <label class="block">
           <span class="text-sm font-medium">Topics to prioritise</span>

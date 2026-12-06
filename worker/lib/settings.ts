@@ -12,6 +12,7 @@ export function normaliseSettings(input: unknown): Settings {
   if (o.summaryLength === 'short' || o.summaryLength === 'medium' || o.summaryLength === 'detailed') s.summaryLength = o.summaryLength
   if (o.language === 'en' || o.language === 'bn') s.language = o.language
   if (o.allowlistMode === 'open' || o.allowlistMode === 'strict') s.allowlistMode = o.allowlistMode
+  s.dailyNotification = o.dailyNotification === true
   const days = (v: unknown, min: number, max: number, def: number) =>
     typeof v === 'number' && Number.isInteger(v) && v >= min && v <= max ? v : def
   s.retentionNewsletterDays = days(o.retentionNewsletterDays, 1, 3650, s.retentionNewsletterDays)
@@ -25,6 +26,7 @@ export function validateSettings(input: unknown): { value: Settings } | { error:
   if (!o) return { error: 'Expected an object' }
   if (typeof o.digestTime !== 'string' || !/^([01]\d|2[0-3]):[0-5]\d$/.test(o.digestTime)) return { error: 'Digest time must be HH:MM (24h)' }
   if (typeof o.timezone !== 'string' || !isValidTimeZone(o.timezone)) return { error: 'Unknown time zone' }
+  if (o.dailyNotification !== undefined && typeof o.dailyNotification !== 'boolean') return { error: 'Daily notification must be on or off' }
   for (const k of ['retentionNewsletterDays', 'retentionDigestDays'] as const) {
     const v = o[k]
     if (typeof v !== 'number' || !Number.isInteger(v) || v < 1 || v > 3650) return { error: 'Retention must be 1–3650 days' }

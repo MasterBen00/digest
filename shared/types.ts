@@ -15,6 +15,7 @@ export interface Settings {
   language: Language
   /** open = accept everyone (flag unknown senders); strict = only allowed senders. */
   allowlistMode: AllowlistMode
+  dailyNotification: boolean
   retentionNewsletterDays: number
   retentionDigestDays: number
 }
@@ -26,8 +27,17 @@ export const DEFAULT_SETTINGS: Settings = {
   summaryLength: 'medium',
   language: 'en',
   allowlistMode: 'open',
+  dailyNotification: false,
   retentionNewsletterDays: 90,
   retentionDigestDays: 365,
+}
+
+export interface EmailDeliveryStatus {
+  day: string
+  state: 'accepted' | 'pending' | 'expired'
+  attempts: number
+  acceptedAt: number | null
+  retryAt: number | null
 }
 
 export interface LinkRef {
