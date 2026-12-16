@@ -5,7 +5,7 @@ import { formatDay, formatTime, readingMinutes } from '../lib/format'
 import ItemCard from './ItemCard.vue'
 import { langFor } from '../lib/prefs'
 
-const props = defineProps<{ digest: Digest; regenerating?: boolean; isToday?: boolean }>()
+const props = defineProps<{ digest: Digest; excerpts?: Record<number, string>; regenerating?: boolean; isToday?: boolean }>()
 defineEmits<{ regenerate: [] }>()
 
 const byId = computed(() => new Map(props.digest.items.map((i) => [i.id, i])))
@@ -45,7 +45,7 @@ const failed = computed(() => props.digest.items.filter((i) => !i.summary).lengt
         <span class="chip">{{ digest.itemCount }} item{{ digest.itemCount === 1 ? '' : 's' }} · {{ newsletterCount }} source{{ newsletterCount === 1 ? '' : 's' }}</span>
         <span class="chip">{{ readingMinutes(words) }} min read</span>
         <span class="chip" :title="`Covers ${formatTime(digest.content.windowStart)} → ${formatTime(digest.content.windowEnd)}`">Updated {{ formatTime(digest.updatedAt) }}</span>
-        <button type="button" class="btn btn-ghost btn-sm ml-auto" :disabled="regenerating" @click="$emit('regenerate')">
+        <button v-if="!excerpts" type="button" class="btn btn-ghost btn-sm ml-auto" :disabled="regenerating" @click="$emit('regenerate')">
           <svg viewBox="0 0 24 24" class="size-3.5" :class="regenerating && 'animate-spin'" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M21 12a9 9 0 1 1-2.64-6.36M21 4v5h-5" />
           </svg>
@@ -84,7 +84,7 @@ const failed = computed(() => props.digest.items.filter((i) => !i.summary).lengt
       </h2>
       <div class="space-y-5">
         <template v-for="id in t.itemIds" :key="id">
-          <ItemCard v-if="byId.get(id)" :item="byId.get(id)!" :repeats="repeats.get(id)" />
+          <ItemCard v-if="byId.get(id)" :item="byId.get(id)!" :repeats="repeats.get(id)" :excerpt="excerpts?.[id]" />
         </template>
       </div>
     </section>

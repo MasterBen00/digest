@@ -6,6 +6,7 @@ import { langFor } from '../lib/prefs'
 
 const props = defineProps<{
   item: NewsletterCard
+  excerpt?: string
   /** bullet index → name of the newsletter that already covered it */
   repeats?: Map<number, string>
 }>()
@@ -30,7 +31,8 @@ const repeated = computed(() => bullets.value.filter((b) => b.repeatOf))
     </header>
 
     <h3 class="mt-3 font-display text-xl leading-snug font-semibold tracking-tight text-balance sm:text-[1.4rem]">
-      <RouterLink :to="`/n/${item.id}`" class="hover:text-accent">{{ item.subject }}</RouterLink>
+      <RouterLink v-if="!excerpt" :to="`/n/${item.id}`" class="hover:text-accent">{{ item.subject }}</RouterLink>
+      <template v-else>{{ item.subject }}</template>
     </h3>
 
     <template v-if="item.summary">
@@ -78,7 +80,11 @@ const repeated = computed(() => bullets.value.filter((b) => b.repeatOf))
       <span class="flex flex-wrap gap-1.5">
         <span v-for="t in item.summary?.tags ?? []" :key="t" class="chip !py-0.5">{{ t }}</span>
       </span>
-      <RouterLink :to="`/n/${item.id}`" class="text-sm font-medium text-accent hover:underline">Read full →</RouterLink>
+      <RouterLink v-if="!excerpt" :to="`/n/${item.id}`" class="text-sm font-medium text-accent hover:underline">Read full →</RouterLink>
     </footer>
+    <details v-if="excerpt" class="mt-3 text-sm">
+      <summary class="cursor-pointer font-medium text-accent">Read source excerpt</summary>
+      <blockquote class="mt-3 border-l-2 border-line pl-4 leading-relaxed text-muted">{{ excerpt }}</blockquote>
+    </details>
   </article>
 </template>

@@ -8,7 +8,7 @@ import { authed } from './lib/prefs'
 
 const route = useRoute()
 const router = useRouter()
-const showNav = computed(() => authed.value && route.name !== 'login')
+const showNav = computed(() => authed.value && !route.meta.public)
 
 const nav = [
   { to: '/', label: 'Today' },
@@ -60,7 +60,7 @@ async function logout() {
       </span>
       <span class="flex items-center gap-4">
         <button v-if="showNav" type="button" class="font-mono text-[0.6875rem] tracking-[0.14em] text-faint uppercase hover:text-muted sm:hidden" @click="logout">Sign out</button>
-        <span class="font-mono text-[0.6875rem] tracking-[0.14em] text-faint uppercase">Private · not indexed</span>
+        <span class="font-mono text-[0.6875rem] tracking-[0.14em] text-faint uppercase">{{ route.name === 'demo' ? 'Fictional newsletters' : 'Private · not indexed' }}</span>
       </span>
     </footer>
   </div>

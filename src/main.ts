@@ -9,6 +9,7 @@ import TodayPage from './pages/TodayPage.vue'
 const router = createRouter({
   history: createWebHistory(),
   routes: [
+    { path: '/demo', name: 'demo', component: () => import('./pages/DemoPage.vue'), meta: { public: true, title: 'Sample briefing' } },
     { path: '/', name: 'today', component: TodayPage, meta: { title: 'Today' } },
     { path: '/login', name: 'login', component: () => import('./pages/LoginPage.vue'), meta: { public: true, title: 'Sign in' } },
     { path: '/d/:day', name: 'digest', component: () => import('./pages/DigestPage.vue'), meta: { title: 'Digest' } },
@@ -24,6 +25,7 @@ const router = createRouter({
 
 let settingsLoaded = false
 router.beforeEach(async (to) => {
+  if (to.name === 'demo') return
   if (authed.value === null) {
     try {
       const s = await api.session()

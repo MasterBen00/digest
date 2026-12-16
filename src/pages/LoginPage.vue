@@ -44,6 +44,7 @@ async function submit() {
       </label>
       <p v-if="error" class="mt-3 text-sm text-danger" role="alert">{{ error }}</p>
       <button type="submit" class="btn btn-primary mt-6 w-full" :disabled="busy || !password">{{ busy ? 'Signing in…' : 'Sign in' }}</button>
+      <RouterLink class="btn btn-ghost mt-3 w-full" to="/demo">Read a sample briefing</RouterLink>
     </form>
   </div>
 </template>
