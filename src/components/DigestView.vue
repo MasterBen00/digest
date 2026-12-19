@@ -29,6 +29,22 @@ const words = computed(() =>
 )
 const newsletterCount = computed(() => new Set(props.digest.items.map((i) => i.newsletter)).size)
 const failed = computed(() => props.digest.items.filter((i) => !i.summary).length)
+
+function downloadBriefing() {
+  const { day, content } = props.digest
+  const stories = content.topStories.map(({ title, summary, itemIds }) => {
+    const sources = [...new Set(itemIds.map(id => byId.value.get(id)?.newsletter).filter(Boolean))]
+    return [title, summary, sources.length ? `Sources: ${sources.join(', ')}` : ''].filter(Boolean).join('\n')
+  })
+  const body = [`Briefing · ${day}`, props.excerpts ? 'Sample briefing · Fictional sources' : '', content.intro, ...stories]
+    .filter(Boolean).join('\n\n')
+  const url = URL.createObjectURL(new Blob([body + '\n'], { type: 'text/plain;charset=utf-8' }))
+  const download = document.createElement('a')
+  download.href = url
+  download.download = `digest-${day}.txt`
+  download.click()
+  setTimeout(() => URL.revokeObjectURL(url), 1000)
+}
 </script>
 
 <template>
@@ -45,6 +61,7 @@ const failed = computed(() => props.digest.items.filter((i) => !i.summary).lengt
         <span class="chip">{{ digest.itemCount }} item{{ digest.itemCount === 1 ? '' : 's' }} · {{ newsletterCount }} source{{ newsletterCount === 1 ? '' : 's' }}</span>
         <span class="chip">{{ readingMinutes(words) }} min read</span>
         <span class="chip" :title="`Covers ${formatTime(digest.content.windowStart)} → ${formatTime(digest.content.windowEnd)}`">Updated {{ formatTime(digest.updatedAt) }}</span>
+        <button v-if="digest.content.topStories.length" type="button" class="btn btn-ghost btn-sm" @click="downloadBriefing">Download top stories</button>
         <button v-if="!excerpts" type="button" class="btn btn-ghost btn-sm ml-auto" :disabled="regenerating" @click="$emit('regenerate')">
           <svg viewBox="0 0 24 24" class="size-3.5" :class="regenerating && 'animate-spin'" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M21 12a9 9 0 1 1-2.64-6.36M21 4v5h-5" />
