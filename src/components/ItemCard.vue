@@ -7,8 +7,8 @@ import { langFor } from '../lib/prefs'
 const props = defineProps<{
   item: NewsletterCard
   excerpt?: string
-  /** bullet index → name of the newsletter that already covered it */
-  repeats?: Map<number, string>
+  /** bullet index → item that already covered it */
+  repeats?: Map<number, { id: number; newsletter: string }>
 }>()
 
 const lang = computed(() => langFor(props.item.summary?.tldr))
@@ -21,7 +21,7 @@ const repeated = computed(() => bullets.value.filter((b) => b.repeatOf))
 </script>
 
 <template>
-  <article :id="`item-${item.id}`" class="card scroll-mt-24 p-5 sm:p-7">
+  <article :id="`item-${item.id}`" tabindex="-1" class="card scroll-mt-24 p-5 target:ring-2 target:ring-accent sm:p-7">
     <header class="flex flex-wrap items-center gap-x-3 gap-y-1.5">
       <span class="eyebrow !text-accent">{{ item.newsletter }}</span>
       <span class="font-mono text-[0.6875rem] tracking-[0.08em] text-faint">{{ formatDateTime(item.receivedAt) }}</span>
@@ -43,11 +43,17 @@ const repeated = computed(() => bullets.value.filter((b) => b.repeatOf))
       <ul v-if="visible.length" class="prose-digest mt-4 !text-[1rem] text-fg/90" :lang="lang">
         <li v-for="(b, i) in visible" :key="i">{{ b.text }}</li>
       </ul>
-      <p v-if="repeated.length" class="mt-3 text-sm text-muted">
-        <span class="font-mono text-[0.6875rem] tracking-[0.12em] uppercase">Also covered</span>
-        ·
-        <span v-for="(b, i) in repeated" :key="i">{{ i ? '; ' : '' }}{{ b.text.slice(0, 70) }}{{ b.text.length > 70 ? '…' : '' }} <span class="text-faint">(see {{ b.repeatOf }})</span></span>
-      </p>
+      <details v-if="repeated.length" class="mt-3 text-sm text-muted">
+        <summary class="cursor-pointer font-medium">Also covered by other sources ({{ repeated.length }})</summary>
+        <ul class="mt-2 space-y-2" :lang="lang">
+          <li v-for="(b, i) in repeated" :key="i">
+            {{ b.text }}
+            <a v-if="b.repeatOf" :href="`#item-${b.repeatOf.id}`" class="text-accent underline underline-offset-2">
+              See {{ b.repeatOf.newsletter }}
+            </a>
+          </li>
+        </ul>
+      </details>
 
       <div v-if="item.summary.links.length || item.summary.tags.length" class="mt-5 flex flex-wrap items-center gap-2">
         <a

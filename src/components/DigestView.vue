@@ -10,14 +10,14 @@ defineEmits<{ regenerate: [] }>()
 
 const byId = computed(() => new Map(props.digest.items.map((i) => [i.id, i])))
 
-/** item id → (bullet → newsletter that covered it first) */
+/** item id → (bullet → item that covered it first) */
 const repeats = computed(() => {
-  const m = new Map<number, Map<number, string>>()
+  const m = new Map<number, Map<number, { id: number; newsletter: string }>>()
   for (const d of props.digest.content.duplicates) {
     const first = byId.value.get(d.sameAs.itemId)
     if (!first) continue
-    const inner = m.get(d.itemId) ?? new Map<number, string>()
-    inner.set(d.bullet, first.newsletter)
+    const inner = m.get(d.itemId) ?? new Map<number, { id: number; newsletter: string }>()
+    inner.set(d.bullet, { id: first.id, newsletter: first.newsletter })
     m.set(d.itemId, inner)
   }
   return m
