@@ -3,6 +3,7 @@ import { computed } from 'vue'
 import type { Digest } from '../../shared/types'
 import { formatDay, formatTime, readingMinutes } from '../lib/format'
 import ItemCard from './ItemCard.vue'
+import ListenControl from './ListenControl.vue'
 import { langFor } from '../lib/prefs'
 
 const props = defineProps<{ digest: Digest; excerpts?: Record<number, string>; regenerating?: boolean; isToday?: boolean }>()
@@ -69,6 +70,7 @@ function downloadBriefing() {
           {{ regenerating ? 'Regenerating…' : 'Regenerate' }}
         </button>
       </div>
+      <ListenControl v-if="digest.items.length" :digest="digest" />
       <p v-if="digest.error" class="mt-4 text-sm text-warn">{{ digest.error }}<template v-if="failed"> They're listed under Other; open them to read the full text.</template></p>
     </header>
 

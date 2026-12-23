@@ -8,6 +8,7 @@ Newsletters are sent (or forwarded from Gmail) to **`digest@baniamin.com`**. A C
 No app ever gets access to your Gmail inbox.
 
 - **Today**: the morning briefing (intro, top stories, by-topic summaries with TL;DR, takeaways and main links) plus anything that arrived since.
+- **Listen**: reads a briefing aloud with a voice installed in your browser (English or Bangla), with pause, next story, stop and speed. It also works on `/demo`. On-device voices are preferred. If only an online voice is available, the page says that the browser sends the text to its voice service.
 - **Archive** by date, **Search** across newsletters and digests (SQLite FTS5), and a **Read full** view per newsletter with the cleaned text. The original HTML is optional and shown in a sandboxed iframe.
 - **Sources**: every sender with counts, last-received time and allow/mute.
 - **Settings**: digest time and time zone, priority topics, summary length, language (English or Bangla), allowlist mode and retention.
