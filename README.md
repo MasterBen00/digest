@@ -230,3 +230,7 @@ After the first deploy, set up Email Routing (above). Then send a test email to 
 ---
 
 Made by Baniamin Shams.
+
+## Licence
+
+The code is open source under the [MIT licence](LICENSE).
